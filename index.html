@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Behavioral Biometrics & Cryptography — Full Notes</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1e2530;
+    --border: #2d3748;
+    --accent: #58a6ff;
+    --accent2: #f78166;
+    --accent3: #3fb950;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #6e7681;
+    --code-bg: #0d1117;
+    --highlight: #1f3a5f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 40px;
+  }
+
+  #sidebar-header {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  #sidebar-header .course-tag {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+  }
+
+  #sidebar-header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .sidebar-section {
+    margin-top: 8px;
+  }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 12px 16px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .sidebar-link {
+    display: block;
+    padding: 6px 16px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-link:hover {
+    color: var(--text);
+    border-left-color: var(--accent);
+    background: rgba(88, 166, 255, 0.06);
+  }
+
+  .sidebar-link.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(88, 166, 255, 0.1);
+  }
+
+  .part-label {
+    font-size: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 16px 4px;
+    color: var(--accent3);
+  }
+
+  /* MAIN CONTENT */
+  #main {
+    margin-left: 260px;
+    padding: 0;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(13,17,23,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+
+  .breadcrumb {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .breadcrumb span { color: var(--text-muted); }
+
+  .progress-bar {
+    width: 120px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent4));
+    width: 0%;
+    transition: width 0.3s;
+    border-radius: 2px;
+  }
+
+  /* PART HERO */
+  .part-hero {
+    padding: 60px 48px 40px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .part-hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(88,166,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .part-hero.crypto::before {
+    background: radial-gradient(circle, rgba(212,168,255,0.08) 0%, transparent 70%);
+  }
+
+  .part-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .part-hero.crypto .part-tag { color: var(--accent4); }
+
+  .part-hero h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+    max-width: 640px;
+  }
+
+  .part-hero p {
+    margin-top: 12px;
+    color: var(--text-muted);
+    max-width: 600px;
+    font-size: 14px;
+  }
+
+  /* CHAPTER */
+  .chapter {
+    padding: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .chapter h2 {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 32px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3::before {
+    content: '▸';
+    font-size: 10px;
+    opacity: 0.6;
+  }
+
+  .chapter.crypto h3 { color: var(--accent4); }
+
+  h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent5);
+    margin: 24px 0 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  p {
+    margin-bottom: 14px;
+    color: var(--text);
+    line-height: 1.75;
+  }
+
+  /* CODE BLOCKS */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 20px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 16px 0;
+    color: #cdd9e5;
+    white-space: pre;
+  }
+
+  .chapter.crypto pre { border-left-color: var(--accent4); }
+
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    background: rgba(88,166,255,0.1);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .chapter.crypto code {
+    background: rgba(212,168,255,0.1);
+    color: var(--accent4);
+  }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    background: var(--surface2);
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(45,55,72,0.5);
+    color: var(--text);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* CALLOUT BOXES */
+  .callout {
+    border-left: 3px solid var(--accent3);
+    background: rgba(63,185,80,0.06);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .callout.warn {
+    border-left-color: var(--accent5);
+    background: rgba(255,166,87,0.06);
+  }
+
+  .callout.danger {
+    border-left-color: var(--accent2);
+    background: rgba(247,129,102,0.06);
+  }
+
+  .callout.info {
+    border-left-color: var(--accent);
+    background: rgba(88,166,255,0.06);
+  }
+
+  .callout .callout-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .callout.warn .callout-title { color: var(--accent5); }
+  .callout.danger .callout-title { color: var(--accent2); }
+  .callout.info .callout-title { color: var(--accent); }
+  .callout { color: var(--text-muted); }
+
+  /* DEFINITION TERM */
+  .def {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 13.5px;
+  }
+
+  .def-row {
+    display: contents;
+  }
+
+  .def-row:nth-child(even) .def-key,
+  .def-row:nth-child(even) .def-val {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .def-key {
+    padding: 9px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid rgba(45,55,72,0.4);
+    font-weight: 600;
+  }
+
+  .def-val {
+    padding: 9px 14px;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(45,55,72,0.4);
+    line-height: 1.6;
+  }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: linear-gradient(135deg, rgba(88,166,255,0.05), rgba(212,168,255,0.05));
+    border: 1px solid rgba(88,166,255,0.2);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+    color: var(--text);
+  }
+
+  .formula-box .formula-title {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  /* SECTION DIVIDER */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 36px 0 24px;
+  }
+
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-divider-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 20px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #cdd9e5;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* MODALITY CARDS */
+  .modality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .modality-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    transition: border-color 0.2s;
+  }
+
+  .modality-card:hover { border-color: var(--accent); }
+
+  .modality-card .mod-icon {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .modality-card h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    letter-spacing: 0;
+    margin: 0 0 8px;
+  }
+
+  .modality-card p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .modality-card .eer-badge {
+    display: inline-block;
+    margin-top: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: rgba(63,185,80,0.12);
+    color: var(--accent3);
+    padding: 2px 8px;
+    border-radius: 3px;
+    border: 1px solid rgba(63,185,80,0.2);
+  }
+
+  /* STEP LIST */
+  .step-list {
+    counter-reset: step-counter;
+    margin: 16px 0;
+    list-style: none;
+    padding: 0;
+  }
+
+  .step-list li {
+    counter-increment: step-counter;
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+
+  .step-list li::before {
+    content: counter(step-counter);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* REFERENCE PILLS */
+  .ref-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(212,168,255,0.1);
+    border: 1px solid rgba(212,168,255,0.2);
+    color: var(--accent4);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin: 0 2px;
+    vertical-align: middle;
+  }
+
+  /* PROPERTY CARDS */
+  .prop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .prop-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .prop-card .prop-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 6px;
+  }
+
+  .prop-card p { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+  /* TOC INTRO */
+  .toc-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 24px 48px;
+  }
+
+  .toc-section h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin: 0 0 16px;
+    display: block;
+  }
+
+  .toc-section h3::before { display: none; }
+
+  .toc-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .toc-part-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .toc-part-title.crypto { color: var(--accent4); }
+
+  .toc-item {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(45,55,72,0.3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  /* FORMULA REFERENCE */
+  .formula-ref {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+
+  .formula-ref .f-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .formula-ref .f-row {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(45,55,72,0.3);
+    font-size: 13px;
+  }
+
+  .formula-ref .f-row:last-child { border: none; }
+
+  .formula-ref .f-name {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent4);
+    font-size: 12px;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .formula-ref .f-formula {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; }
+    .chapter { padding: 24px; }
+    .toc-columns { grid-template-columns: 1fr; }
+    .prop-grid { grid-template-columns: 1fr; }
+    .modality-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="course-tag">Data Protection & Cryptography</div>
+    <h1>Behavioral Biometrics &<br>Cryptographic Protection</h1>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="part-label">Part 1 — Behavioral</div>
+    <a href="#ch1" class="sidebar-link">Ch 1 · State of the Art</a>
+    <a href="#ch2" class="sidebar-link">Ch 2 · Data Collection & ML</a>
+    <a href="#ch3" class="sidebar-link">Ch 3 · UBA Systems</a>
+    <a href="#ch4" class="sidebar-link">Ch 4 · IAM & FIDO2</a>
+    <a href="#ch5" class="sidebar-link">Ch 5 · Products</a>
+    <a href="#ch6" class="sidebar-link">Ch 6 · Future & Legal Identities</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="part-label" style="color: var(--accent4);">Part 2 — Cryptography</div>
+    <a href="#ch7" class="sidebar-link">Ch 7 · The Core Problem</a>
+    <a href="#ch8" class="sidebar-link">Ch 8 · Hash Functions</a>
+    <a href="#ch9" class="sidebar-link">Ch 9 · AES & Modes</a>
+    <a href="#ch10" class="sidebar-link">Ch 10 · Key Derivation</a>
+    <a href="#ch11" class="sidebar-link">Ch 11 · Fuzzy Extractors</a>
+    <a href="#ch12" class="sidebar-link">Ch 12 · Cancelable Biometrics</a>
+    <a href="#ch13" class="sidebar-link">Ch 13 · ECC & RSA</a>
+    <a href="#ch14" class="sidebar-link">Ch 14 · Advanced (HE / MPC)</a>
+    <a href="#ch15" class="sidebar-link">Ch 15 · Full System Architecture</a>
+    <a href="#ch16" class="sidebar-link">Ch 16 · GDPR & Legal</a>
+    <a href="#formulas" class="sidebar-link">⚡ Formula Reference</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="breadcrumb">
+      <span>Project Notes</span> / Behavioral Biometrics + Cryptographic Template Protection
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);">Progress</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc-section">
+    <h3>Contents at a Glance</h3>
+    <div class="toc-columns">
+      <div>
+        <div class="toc-part-title">Part 1 — Anna's Side (Behavioral)</div>
+        <div class="toc-item"><span class="toc-num">Ch 1</span> State of the Art & Modalities</div>
+        <div class="toc-item"><span class="toc-num">Ch 2</span> Data Collection, ML, Deep Learning</div>
+        <div class="toc-item"><span class="toc-num">Ch 3</span> UBA Systems</div>
+        <div class="toc-item"><span class="toc-num">Ch 4</span> IAM, FIDO2, Zero Trust</div>
+        <div class="toc-item"><span class="toc-num">Ch 5</span> Available Products</div>
+        <div class="toc-item"><span class="toc-num">Ch 6</span> Future, Patents, Digital Identities</div>
+      </div>
+      <div>
+        <div class="toc-part-title crypto">Part 2 — Your Side (Cryptography)</div>
+        <div class="toc-item"><span class="toc-num">Ch 7</span> Why Normal Crypto Fails</div>
+        <div class="toc-item"><span class="toc-num">Ch 8</span> Hash Functions (SHA-256, SHA-3)</div>
+        <div class="toc-item"><span class="toc-num">Ch 9</span> AES, GCM, Modes of Operation</div>
+        <div class="toc-item"><span class="toc-num">Ch 10</span> HKDF, Argon2, Key Derivation</div>
+        <div class="toc-item"><span class="toc-num">Ch 11</span> Fuzzy Extractors (Core!)</div>
+        <div class="toc-item"><span class="toc-num">Ch 12</span> Cancelable Biometrics / BioHash</div>
+        <div class="toc-item"><span class="toc-num">Ch 13</span> RSA, ECC, ECDSA, ECDH</div>
+        <div class="toc-item"><span class="toc-num">Ch 14</span> Homomorphic Encryption, MPC</div>
+        <div class="toc-item"><span class="toc-num">Ch 15</span> Full System Architecture</div>
+        <div class="toc-item"><span class="toc-num">Ch 16</span> GDPR, ISO 24745, NIST</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ PART 1 ═══════════════════════════════ -->
+
+  <div class="part-hero" id="part1">
+    <span class="part-tag">Part 1 of 2 — Behavioral Biometrics</span>
+    <h2>How behavioral signals are captured, modeled, and used to identify people</h2>
+    <p>This is primarily Anna's scope — but you need to understand it deeply to design the cryptographic protection layer correctly. The template is what you protect.</p>
+  </div>
+
+  <!-- CH 1 -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-num">Chapter 01</div>
+    <h2>State of the Art</h2>
+
+    <h3>What Are Behavioral Biometrics?</h3>
+    <p>Biometrics = measurable characteristics used to identify a person. There are two families:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Family</th><th>Examples</th><th>Key property</th></tr>
+      <tr><td>Physiological</td><td>Fingerprint, iris, face, DNA, hand veins</td><td>Static physical trait</td></tr>
+      <tr><td>Behavioral</td><td>Typing rhythm, mouse movement, gait, signature dynamics</td><td>How you do things — continuous, passive</td></tr>
+    </table></div>
+    <p>The key insight: behavioral biometrics are <strong>continuous and passive</strong>. The system authenticates you throughout a session just by watching how you naturally interact — no friction.</p>
+
+    <h3>Historical Timeline</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Era</th><th>Development</th></tr>
+      <tr><td>1960s</td><td>Telegraph operators identified by Morse code "fist" (rhythm) — first behavioral biometric</td></tr>
+      <tr><td>1980s–90s</td><td>Academic keystroke dynamics research; ~90% accuracy on typing patterns demonstrated</td></tr>
+      <tr><td>2000s</td><td>Mouse dynamics added; first commercial fraud detection products in banking</td></tr>
+      <tr><td>2010s</td><td>Smartphones → accelerometers + gyroscopes → gait analysis explosion; deep learning begins</td></tr>
+      <tr><td>2015–present</td><td>DL transforms accuracy; continuous auth replaces one-shot; UBA becomes enterprise mainstream</td></tr>
+      <tr><td>2020–present</td><td>Remote work drives demand; market surpassing $4B; eIDAS 2.0 integrates behavioral bio</td></tr>
+    </table></div>
+
+    <h3>Behavioral Modalities — Full Detail</h3>
+
+    <div class="modality-grid">
+      <div class="modality-card">
+        <div class="mod-icon">⌨️</div>
+        <h4>Keystroke Dynamics</h4>
+        <p>Dwell time (key held), flight time (between keys), digraph/trigraph latency, error rate, typing speed, speed variation. Fixed-text vs free-text paradigms.</p>
+        <span class="eer-badge">EER: 2–5% (fixed-text)</span>
+      </div>
+      <div class="modality-card">
+        <div class="mod-icon">🖱️</div>
+        <h4>Mouse Dynamics</h4>
+        <p>Velocity, acceleration profile, movement curvature, click timing, double-click speed, scroll behavior, idle time, movement angle tendencies.</p>
+        <span class="eer-badge">EER: 5–10%</span>
+      </div>
+      <div class="modality-card">
+        <div class="mod-icon">📱</div>
+        <h4>Touchscreen Behavior</h4>
+        <p>Swipe velocity, touch pressure, contact patch size, finger angle, gesture timing, hand tremor in micro-movements, device hold orientation.</p>
+        <span class="eer-badge">EER: 3–8%</span>
+      </div>
+      <div class="modality-card">
+        <div class="mod-icon">🚶</div>
+        <h4>Gait Analysis</h4>
+        <p>6-axis IMU (accelerometer + gyroscope) at 50–100Hz. Step frequency, length, symmetry, vertical displacement, heel/toe strike pattern.</p>
+        <span class="eer-badge">EER: 2–8%</span>
+      </div>
+      <div class="modality-card">
+        <div class="mod-icon">🎤</div>
+        <h4>Voice Dynamics</h4>
+        <p>Behavioral layer: speaking rhythm, pause patterns, prosody, word-choice patterns. Combined with physiological voiceprint for banking call centers.</p>
+        <span class="eer-badge">EER: 3–6% (combined)</span>
+      </div>
+      <div class="modality-card">
+        <div class="mod-icon">✍️</div>
+        <h4>Signature Dynamics</h4>
+        <p>NOT just shape — the sequence: pen velocity, pressure, stroke order, pen-up/pen-down timing. Static forgeries fail against dynamic analysis.</p>
+        <span class="eer-badge">EER: 2–5%</span>
+      </div>
+    </div>
+
+    <h3>Why Behavioral Beats Traditional Authentication</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Property</th><th>Password</th><th>Fingerprint</th><th>Behavioral Biometric</th></tr>
+      <tr><td>Stealable?</td><td>✓ Phishable</td><td>✓ Liftable</td><td>✗ Extremely hard</td></tr>
+      <tr><td>Continuous auth?</td><td>✗</td><td>✗</td><td>✓ Passive</td></tr>
+      <tr><td>User friction?</td><td>High</td><td>Medium</td><td>None</td></tr>
+      <tr><td>Revocable if stolen?</td><td>✓ Change it</td><td>✗</td><td>✓ With cancelable biometrics</td></tr>
+      <tr><td>Changes over time?</td><td>No</td><td>Rarely</td><td>Gradually adapts</td></tr>
+    </table></div>
+
+    <div class="callout info">
+      <div class="callout-title">Key Concept</div>
+      EER (Equal Error Rate) = the operating point where FAR (False Accept Rate) = FRR (False Reject Rate). Lower EER = better overall system. Multi-modal fusion achieves EER &lt; 2% combining 3+ modalities.
+    </div>
+  </section>
+
+  <!-- CH 2 -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-num">Chapter 02</div>
+    <h2>Data Collection, Processing & Deep Learning Models</h2>
+
+    <h3>The Full Pipeline</h3>
+    <div class="arch-diagram">Physical behavior
+    ↓
+Sensors / event listeners  [keyboard events, mouse API, IMU sensors, touch events]
+    ↓
+Raw data stream
+    ↓
+Preprocessing  [segmentation, noise filtering, normalization, outlier removal]
+    ↓
+Feature extraction  [dwell times, flight times, velocity vectors, spectral features]
+    ↓
+Feature vector  [50–300 dimensional float array]
+    ↓
+Deep Learning Model  [CNN, LSTM, Siamese Network, Transformer]
+    ↓
+Biometric Template  [128–512 dimensional embedding]
+    ↓
+◄─── CRYPTOGRAPHIC PROTECTION LAYER (your side) ───►
+    ↓
+Secure Storage</div>
+
+    <h3>Feature Extraction — Keystroke Detail</h3>
+    <p>Given raw events: <code>(key, t_down, t_up)</code> tuples, extract:</p>
+    <pre>For each consecutive pair (i, i+1):
+  DT_i  = t_up_i - t_down_i           # dwell time: how long key held
+  FT_i  = t_down_(i+1) - t_up_i       # flight time: gap between keys
+
+Aggregate over N keystrokes:
+  [mean_DT, std_DT, mean_FT, std_FT]
+  [per-digraph statistics: mean DT for "th", "he", "er", ...]
+  [error_rate, correction_frequency]
+  [speed_variation: std of WPM across segments]
+
+Result: 50–200 dimensional feature vector</pre>
+
+    <h3>Deep Learning — CNN for 1D Sequences</h3>
+    <p>CNNs were invented for images but work excellently on 1D temporal sequences by using 1D convolutions:</p>
+    <pre>Input: [DT_1, FT_1, DT_2, FT_2, ..., DT_N, FT_N]   # shape: (2N,)
+
+Architecture:
+  Conv1D(filters=64, kernel_size=5) → ReLU
+  MaxPool1D(pool_size=2)
+  Conv1D(filters=128, kernel_size=3) → ReLU
+  MaxPool1D(pool_size=2)
+  GlobalAveragePooling1D()
+  Dense(256) → ReLU
+  Dense(128)         ← THIS IS THE BIOMETRIC TEMPLATE (128 floats)</pre>
+    <p>The CNN automatically extracts local timing patterns at different scales. The 128-float output is the template we hand to the crypto layer.</p>
+
+    <h3>LSTM — Long-Range Temporal Dependencies</h3>
+    <p>LSTM has three gates that control memory flow:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Gate</th><th>Function</th><th>Formula</th></tr>
+      <tr><td>Forget gate</td><td>What to erase from cell state</td><td>f = σ(W_f · [h, x] + b_f)</td></tr>
+      <tr><td>Input gate</td><td>What new info to store</td><td>i = σ(W_i · [h, x] + b_i)</td></tr>
+      <tr><td>Output gate</td><td>What to expose as output</td><td>o = σ(W_o · [h, x] + b_o)</td></tr>
+    </table></div>
+    <p>Cell state: <code>C_t = f ⊙ C_{t-1} + i ⊙ tanh(W_c · [h,x] + b_c)</code>. This persistent memory allows LSTM to capture patterns across hundreds of keystrokes — rhythm variations at the sentence level, not just character pairs.</p>
+
+    <h3>Siamese Networks — The Enrollment Solution</h3>
+    <p>The key insight: instead of classifying into N user categories (requires retraining per new user), learn a <strong>similarity function</strong>:</p>
+    <div class="arch-diagram">Sample A ──→ [Shared Encoder (CNN or LSTM)] ──→ Embedding A (128-dim)
+                                                          ↓
+                                              Euclidean Distance
+                                                          ↓
+Sample B ──→ [Shared Encoder (CNN or LSTM)] ──→ Embedding B (128-dim)
+                                              → if dist < threshold: SAME PERSON</div>
+    <p>Both branches share <strong>identical weights</strong>. Training uses <strong>triplet loss</strong>:</p>
+    <pre>Triplet (Anchor A, Positive P same person, Negative N different person):
+  Loss = max(0, dist(A,P) - dist(A,N) + margin)
+
+Forces: dist(A,P) + margin < dist(A,N)
+→ genuine pairs cluster together; impostors pushed apart</pre>
+    <div class="callout">
+      <div class="callout-title">Why Siamese matters for your crypto side</div>
+      After training, the embedding IS the biometric template — a 128-float L2-normalized vector. This is exactly the input to the fuzzy extractor. Zero-shot enrollment: new users register without retraining — just store their embedding.
+    </div>
+
+    <h3>Transformer / Self-Attention (State of the Art)</h3>
+    <p>Self-attention computes relationships between ALL positions simultaneously:</p>
+    <pre>For keystroke sequence of length N:
+  Each position → Query Q, Key K, Value V vectors (learned linear projections)
+  
+  Attention(Q, K, V) = softmax(QK^T / √d_k) · V
+  
+  Multi-head: run 8 or 16 attention heads in parallel
+  Each head learns different behavioral aspects</pre>
+    <p>Advantage over LSTM: parallelizable; captures long-range dependencies without sequential bottleneck. Currently state of the art on keystroke, gait, and touchscreen datasets.</p>
+
+    <h3>Evaluation Metrics</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Metric</th><th>Definition</th><th>Target</th></tr>
+      <tr><td>FAR (False Accept Rate)</td><td>% of impostor attempts incorrectly accepted</td><td>As low as possible (security)</td></tr>
+      <tr><td>FRR (False Reject Rate)</td><td>% of genuine attempts incorrectly rejected</td><td>As low as possible (usability)</td></tr>
+      <tr><td>EER</td><td>Point where FAR = FRR</td><td>Lower = better</td></tr>
+      <tr><td>d' (d-prime)</td><td>Separation between score distributions</td><td>Higher = better</td></tr>
+      <tr><td>ROC AUC</td><td>Area under ROC curve</td><td>Closer to 1 = better</td></tr>
+    </table></div>
+    <p><strong>NIST SP 800-63B requirement:</strong> FAR ≤ 1 in 1,000 (0.1%) for AAL2/AAL3.</p>
+  </section>
+
+  <!-- CH 3 -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-num">Chapter 03</div>
+    <h2>User Behavior Analytics (UBA) Systems</h2>
+
+    <h3>What Is UBA?</h3>
+    <p>UBA = enterprise-scale application of behavioral analysis for <strong>security monitoring</strong>, not just point-of-login authentication. Gartner coined "UEBA" (User and Entity Behavior Analytics) to include non-human entities (servers, IoT devices). The goal: detect anomalous behavior indicating insider threats, account takeovers, or policy violations.</p>
+
+    <h3>How UBA Works — Three Phases</h3>
+    <ol class="step-list">
+      <li><strong>Baseline building (2–4 weeks):</strong> System watches normal user activity. Builds statistical profile: working hours, which systems accessed, data volumes transferred, applications used, login locations. Establishes what "normal" looks like for each user.</li>
+      <li><strong>Anomaly detection (ongoing):</strong> Every action scored against baseline. Risk score increases with deviations. Examples: login at 3AM from foreign IP (+30 risk), accessing files in unknown department (+25), downloading 10× average data volume (+40).</li>
+      <li><strong>Alert and response:</strong> High risk score → passive monitoring continues → step-up authentication (MFA challenge) → if score keeps rising → SOC alert → automatic block.</li>
+    </ol>
+
+    <h3>UBA Data Sources</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Source</th><th>Data collected</th></tr>
+      <tr><td>Active Directory / LDAP</td><td>Login events, group memberships, privilege changes</td></tr>
+      <tr><td>SIEM</td><td>Log aggregation from all systems</td></tr>
+      <tr><td>DLP (Data Loss Prevention)</td><td>File access, email attachments, USB events</td></tr>
+      <tr><td>Network traffic</td><td>DNS queries, proxy logs, bandwidth</td></tr>
+      <tr><td>Endpoint agents</td><td>Process execution, file system changes</td></tr>
+      <tr><td><strong>Behavioral biometrics</strong></td><td><strong>Keystroke/mouse patterns — in-session identity verification</strong></td></tr>
+      <tr><td>Physical access</td><td>Badge swipes, entry/exit times</td></tr>
+    </table></div>
+
+    <h3>Risk Scoring Approaches</h3>
+    <p><strong>Statistical anomaly detection:</strong> Model each behavioral feature as a distribution (Gaussian for continuous, Poisson for counts). Score = standard deviations from mean. Isolation Forest: unsupervised; anomalies are points easy to isolate in feature space.</p>
+    <p><strong>Peer group analysis:</strong> Group users by role/department. Flag deviations from peer group norms, not just individual baseline. More robust to gradual drift attacks.</p>
+    <p><strong>MITRE ATT&CK mapping:</strong> Map detected behaviors to known attack stages. Sequence of innocuous-looking behaviors may collectively indicate a kill chain.</p>
+    <p><strong>LSTM Autoencoder:</strong> Train on normal behavior. High reconstruction error = anomaly. Captures complex temporal patterns of normal behavior that rule-based systems miss.</p>
+
+    <h3>Major Platforms</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Platform</th><th>Specialty</th><th>Key Feature</th></tr>
+      <tr><td>Splunk UBA</td><td>Large enterprise</td><td>Integrates with Splunk SIEM; ML anomaly detection; timeline view</td></tr>
+      <tr><td>Varonis</td><td>File/data access</td><td>Insider threat; ransomware detection; data classification</td></tr>
+      <tr><td>Microsoft Sentinel</td><td>Cloud-native</td><td>SIEM+SOAR; UEBA built in; Microsoft 365 integration</td></tr>
+      <tr><td>Exabeam</td><td>Session stitching</td><td>Smart Timelines; links all activity across systems; lateral movement</td></tr>
+      <tr><td>Securonix</td><td>Insider threat</td><td>Purpose-built UEBA; Hadoop big-data architecture</td></tr>
+    </table></div>
+  </section>
+
+  <!-- CH 4 -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-num">Chapter 04</div>
+    <h2>Identity and Access Management (IAM)</h2>
+
+    <h3>Authentication Factors</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Factor</th><th>Example</th><th>Weakness</th></tr>
+      <tr><td>Something you know</td><td>Password, PIN</td><td>Phishable, guessable</td></tr>
+      <tr><td>Something you have</td><td>YubiKey, TOTP app, smart card</td><td>Losable, stealable</td></tr>
+      <tr><td>Something you are</td><td>Fingerprint, iris, face</td><td>Non-revocable, can be spoofed</td></tr>
+      <tr><td>Somewhere you are</td><td>GPS, IP, network</td><td>Spoofable with VPN/proxy</td></tr>
+      <tr><td><strong>Something you do</strong></td><td><strong>Behavioral biometrics</strong></td><td><strong>Variable; hard to steal but hard to match exactly</strong></td></tr>
+    </table></div>
+
+    <h3>Zero Trust Architecture</h3>
+    <p><strong>Old model:</strong> Authenticate once at the perimeter → full internal trust. Problem: insider threats, stolen credentials, lateral movement all bypass this.</p>
+    <p><strong>Zero Trust (NIST SP 800-207):</strong></p>
+    <ul style="list-style:none;padding:0;margin:0 0 14px;">
+      <li style="padding:5px 0;border-bottom:1px solid var(--border);color:var(--text-muted);">📌 "Never trust, always verify" — every request verified regardless of source</li>
+      <li style="padding:5px 0;border-bottom:1px solid var(--border);color:var(--text-muted);">📌 Principle of least privilege — minimum necessary access</li>
+      <li style="padding:5px 0;border-bottom:1px solid var(--border);color:var(--text-muted);">📌 Assume breach — design for containment, not just prevention</li>
+      <li style="padding:5px 0;color:var(--text-muted);">📌 Continuous verification — not just at login, throughout the session</li>
+    </ul>
+    <p>Behavioral biometrics = the technical enabler of the "continuous verification" principle.</p>
+
+    <h3>FIDO2 / WebAuthn — Full Protocol Walkthrough</h3>
+    <p>FIDO2 is the W3C/FIDO Alliance standard for passwordless, phishing-resistant authentication. It uses asymmetric cryptography with device-bound private keys:</p>
+    <pre>ENROLLMENT:
+1. Device generates ECC key pair (P-256 or Ed25519)
+   Private key → stored in Secure Enclave / TPM, NEVER leaves device
+   Access to private key requires successful biometric gesture
+2. Public key sent to server → stored in user's account
+
+AUTHENTICATION:
+1. Server sends challenge: random_nonce (prevents replay)
+2. User performs biometric gesture (behavioral or physiological)
+3. Device unlocks private key using biometric
+4. Device signs: Signature = ECDSA(privateKey, challenge || clientData)
+5. Server verifies: VerifyECDSA(publicKey, challenge || clientData, Signature)
+   → ACCEPT</pre>
+    <div class="callout">
+      <div class="callout-title">Security Properties of FIDO2</div>
+      <strong>Phishing-resistant</strong>: signature is bound to the origin URL — a fake site gets a signature that doesn't verify on the real server. <strong>No shared secret</strong>: only public key on server → breach reveals nothing. <strong>No password</strong>: nothing to phish or credential-stuff.
+    </div>
+
+    <h3>"Legitimate" Digital Identities — The Big Picture</h3>
+    <p>This concept is the philosophical heart of the project. A "legitimate" digital identity must be:</p>
+    <div class="prop-grid">
+      <div class="prop-card"><div class="prop-name">Cryptographically Bound</div><p>Mathematically linked to a verified real-world identity (ID document). Private key proves identity; behavioral biometrics proves the human is present.</p></div>
+      <div class="prop-card"><div class="prop-name">Non-Repudiable</div><p>Actions signed with the private key are legally attributable. The person cannot deny they were authenticated.</p></div>
+      <div class="prop-card"><div class="prop-name">Revocable</div><p>If compromised, new credential issued. Cancelable biometrics make the biometric component revocable too.</p></div>
+      <div class="prop-card"><div class="prop-name">Privacy-Preserving</div><p>Selective disclosure: prove you're over 18 without revealing birthdate. Unlinkable across contexts (different systems can't correlate your activities).</p></div>
+    </div>
+    <p><strong>eIDAS 2.0 (EU):</strong> Every EU citizen gets a digital identity wallet containing national ID, driving license, university degree, prescriptions. Behavioral biometrics can be the authenticator to the wallet. Cross-border recognition across all EU member states by 2026.</p>
+  </section>
+
+  <!-- CH 5 -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-num">Chapter 05</div>
+    <h2>Available Products on the Market</h2>
+
+    <h3>Banking & Fraud Prevention</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Product</th><th>Company</th><th>Key Differentiator</th></tr>
+      <tr><td>BioCatch</td><td>BioCatch</td><td>2,000+ behavioral parameters; "cognitive fingerprint"; detects social engineering victims; 30+ top-100 global banks</td></tr>
+      <tr><td>NuDetect</td><td>NuData (Mastercard)</td><td>Passive biometrics for e-commerce; distinguishes bots, stolen credentials, genuine users</td></tr>
+      <tr><td>Callsign</td><td>Callsign</td><td>Combines device + location + network + behavioral; confidence score output</td></tr>
+      <tr><td>IBM Trusteer</td><td>IBM</td><td>Browser-based; detects RAT attacks (remote-controlled mouse/keyboard has completely different behavioral pattern)</td></tr>
+    </table></div>
+
+    <h3>Authentication Products</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Product</th><th>Company</th><th>Key Differentiator</th></tr>
+      <tr><td>TypingDNA</td><td>TypingDNA</td><td>Pure keystroke 2FA; developer API; claims 99.5% positive match rate (fixed-text)</td></tr>
+      <tr><td>BehavioSec</td><td>Thales</td><td>Continuous enterprise auth; integrates with Okta, Ping, ForgeRock; HSM infrastructure</td></tr>
+      <tr><td>UnifyID</td><td>1Password</td><td>Gait + typing + browser behavior; on-device ML; integrated into 1Password</td></tr>
+    </table></div>
+
+    <h3>Platform / OS Level</h3>
+    <p><strong>Apple:</strong> Face ID combines physiological face geometry with behavioral attention detection (are you looking at the screen?). Secure Enclave isolates biometric processing — template never leaves the chip. This is the gold standard for on-device architecture.</p>
+    <p><strong>Windows Hello:</strong> Uses TPM chip for key storage; face/fingerprint/PIN to unlock. Same FIDO2 model — device-bound key unlocked by biometric.</p>
+  </section>
+
+  <!-- CH 6 -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-num">Chapter 06</div>
+    <h2>Future Forecast & Computer Implemented Inventions</h2>
+
+    <h3>Technical Trends</h3>
+    <p><strong>On-device AI / Edge Computing:</strong> The trend is running the biometric model entirely inside the device's Trusted Execution Environment (TEE) or Secure Enclave. Template never leaves the device. Apple Neural Engine, Qualcomm AI Engine, ARM Ethos NPU make this practical. Server breach can't expose template → massive security improvement.</p>
+    <p><strong>Federated Learning:</strong> Train a shared global model without sharing raw behavioral data. Each device trains locally → sends only model weight gradients to server → server aggregates → improved global model. Raw behavioral data never leaves the device. GDPR-friendly by design.</p>
+    <p><strong>Invisible / Continuous Authentication:</strong> Future vision — behavioral bio replaces login entirely. You never type a password. Your behavior IS your password. The system continuously verifies identity throughout the entire session. Session terminated automatically if behavior shifts significantly.</p>
+    <p><strong>Multi-modal Fusion:</strong> Combining keystroke + mouse + gait + cognitive patterns. State-of-art EER drops below 1% with 3+ modalities. Redundancy: if one modality is degraded (broken arm), others compensate.</p>
+
+    <h3>Legal/Regulatory Trends</h3>
+    <p><strong>EU AI Act (2024):</strong> Biometric identification systems = "high risk." Mandatory risk assessment, transparency requirements, human oversight. Remote real-time biometric identification in public spaces largely banned (narrow law enforcement exceptions).</p>
+    <p><strong>Illinois BIPA:</strong> Strictest US state biometric privacy law. Requires explicit consent, prohibits selling biometric data, 5-year retention limit. Class action lawsuits (Clearview AI, TikTok) have cost companies hundreds of millions.</p>
+
+    <h3>Computer Implemented Inventions — Patent Landscape</h3>
+    <p>In EU patent law (EPO), software is patentable if it produces a "technical effect" beyond normal software-hardware interaction. Behavioral biometric systems qualify because they produce verifiable identity assertions — a concrete technical effect.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Patent Area</th><th>Major Holders</th></tr>
+      <tr><td>Template protection algorithms (fuzzy extractors, cancelable transforms)</td><td>IBM, universities (MIT, CMU), BioCatch</td></tr>
+      <tr><td>Multi-modal fusion methods</td><td>Microsoft, Google, NEC</td></tr>
+      <tr><td>On-device processing architectures</td><td>Apple, Qualcomm, ARM</td></tr>
+      <tr><td>Adaptive enrollment / template update</td><td>IBM, TypingDNA</td></tr>
+      <tr><td>Liveness detection</td><td>Apple, FaceTec, iProov</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ═══════════════════════════════ PART 2 ═══════════════════════════════ -->
+
+  <div class="part-hero crypto" id="part2">
+    <span class="part-tag" style="color:var(--accent4);">Part 2 of 2 — Cryptography (Your Side)</span>
+    <h2>How biometric templates are cryptographically protected against breaches</h2>
+    <p>Based on <em>Understanding Cryptography</em> by Paar & Pelzl. This is where you own the material. Every construction here solves a specific problem that standard crypto cannot.</p>
+  </div>
+
+  <!-- CH 7 -->
+  <section class="chapter crypto" id="ch7">
+    <div class="chapter-num">Chapter 07</div>
+    <h2>Why Normal Cryptography Fails for Biometrics</h2>
+
+    <h3>The Fundamental Problem</h3>
+    <p>For passwords, hashing works perfectly:</p>
+    <pre># Password storage:
+stored = SHA-256("MyPass123") = 7f3d8a2b...
+login:  SHA-256(input) == stored? → match ✓
+
+# This works because passwords are DETERMINISTIC:
+# "MyPass123" always produces exactly the same hash</pre>
+
+    <p>For biometrics, hashing catastrophically fails:</p>
+    <pre># Biometric — same person, three different sessions:
+Template_1 = [0.721, 0.318, 0.894, 0.156, ...]  # enrollment
+Template_2 = [0.739, 0.301, 0.877, 0.162, ...]  # auth day 2 (same user)
+Template_3 = [0.708, 0.329, 0.901, 0.148, ...]  # auth day 3 (same user)
+
+SHA-256(Template_1) = a3f9e2b8...
+SHA-256(Template_2) = 7d82c1f4...  # COMPLETELY different
+SHA-256(Template_3) = 2b4a9851...  # COMPLETELY different
+
+→ COMPARISON FAILS. Hash functions are designed with avalanche effect:
+  1-bit input change → ~128-bit output change. Biometrics have many-bit variation.</pre>
+
+    <h3>The Threat Model</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Threat</th><th>Description</th><th>What's Required</th></tr>
+      <tr><td>Database breach</td><td>Attacker steals all stored templates</td><td>Stored form must be useless without valid biometric</td></tr>
+      <tr><td>Cross-system linking</td><td>Attacker links user across System A and System B</td><td>Different, unlinkable representations per system</td></tr>
+      <tr><td>Replay attack</td><td>Intercepted template replayed</td><td>Challenge-response + TLS in transit</td></tr>
+      <tr><td>Insider attack</td><td>DB admin queries stored templates</td><td>Stored form reveals nothing about actual biometric</td></tr>
+      <tr><td>Biometric theft</td><td>Unlike passwords, you can't "change" your gait</td><td>Revocable (cancelable) representation + fuzzy extractor</td></tr>
+    </table></div>
+
+    <h3>Four Required Properties (ISO/IEC 24745)</h3>
+    <div class="prop-grid">
+      <div class="prop-card"><div class="prop-name">Irreversibility</div><p>From stored protected template, computationally infeasible to reconstruct the original biometric template.</p></div>
+      <div class="prop-card"><div class="prop-name">Renewability</div><p>If stored representation is compromised, generate a new, different, unlinkable representation from the same biometric.</p></div>
+      <div class="prop-card"><div class="prop-name">Unlinkability</div><p>Two protected representations of the same biometric (for different systems) must not be linkable to each other.</p></div>
+      <div class="prop-card"><div class="prop-name">Performance Preservation</div><p>Protection scheme must not significantly degrade matching accuracy. FAR/FRR must stay approximately the same.</p></div>
+    </div>
+  </section>
+
+  <!-- CH 8 -->
+  <section class="chapter crypto" id="ch8">
+    <div class="chapter-num">Chapter 08</div>
+    <h2>Hash Functions — Foundations <span class="ref-pill">Paar Ch.11</span></h2>
+
+    <h3>Three Security Properties</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Property</th><th>Statement</th><th>Why it matters</th></tr>
+      <tr><td>Preimage resistance (one-way)</td><td>Given h = H(x), infeasible to find any x</td><td>Stored hash doesn't reveal input</td></tr>
+      <tr><td>Second preimage resistance</td><td>Given x and H(x), infeasible to find x' ≠ x with H(x')=H(x)</td><td>Can't forge a different matching input</td></tr>
+      <tr><td>Collision resistance</td><td>Infeasible to find ANY (x, x') with H(x)=H(x')</td><td>No two documents hash the same</td></tr>
+    </table></div>
+    <div class="callout warn">
+      <div class="callout-title">Birthday Paradox</div>
+      Collisions require only 2^(n/2) work by the birthday paradox. For SHA-256 (n=256): 2^128 — still infeasible, but 2^128 ≠ 2^256. This is why MD5 (128-bit) is broken: collisions found at 2^64.
+    </div>
+
+    <h3>SHA-256 — Merkle-Damgård Construction</h3>
+    <pre>1. Pad message to multiple of 512 bits; append message length (64 bits)
+2. Initialize state: H0...H7 (first 32 bits of √2, √3, √5, √7, √11, √13, √17, √19)
+3. For each 512-bit block:
+   a. Expand to 64 32-bit words (message schedule)
+   b. Apply 64 rounds using compression function:
+      Ch(x,y,z)  = (x AND y) XOR (NOT x AND z)
+      Maj(x,y,z) = (x AND y) XOR (x AND z) XOR (y AND z)
+      Σ0(x)      = ROTR(x,2) XOR ROTR(x,13) XOR ROTR(x,22)
+      Σ1(x)      = ROTR(x,6) XOR ROTR(x,11) XOR ROTR(x,25)
+   c. Add result to running state
+4. Final state (256 bits) = SHA-256 hash</pre>
+
+    <h3>SHA-3 (Keccak) — Sponge Construction</h3>
+    <p>Different design from SHA-2. Uses a <strong>sponge construction</strong> with two phases:</p>
+    <p><strong>Absorb:</strong> XOR input blocks into the 1600-bit state; apply Keccak-f[1600] permutation repeatedly.</p>
+    <p><strong>Squeeze:</strong> Extract output from state; apply more permutations between squeezes.</p>
+    <p><strong>Why it matters:</strong> SHA-2 (Merkle-Damgård) has a length-extension vulnerability: given H(m), can compute H(m||padding||m') without knowing m. Sponge construction is immune. SHA-3 designed as backup if SHA-2 is broken — completely different mathematical foundations.</p>
+
+    <h3>HMAC</h3>
+    <pre>HMAC(K, m) = H((K' XOR opad) || H((K' XOR ipad) || m))
+Where: ipad = 0x36 repeated; opad = 0x5C repeated; K' = key padded to block size
+
+Purpose: provides integrity AND authenticity (not just integrity like plain hash)
+Use case: HMAC-SHA256(UserKey, template) as basis for cancelable biometric transform</pre>
+  </section>
+
+  <!-- CH 9 -->
+  <section class="chapter crypto" id="ch9">
+    <div class="chapter-num">Chapter 09</div>
+    <h2>AES and Modes of Operation <span class="ref-pill">Paar Ch.4–5</span></h2>
+
+    <h3>AES Parameters</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Variant</th><th>Key size</th><th>Block size</th><th>Rounds</th><th>Security level</th></tr>
+      <tr><td>AES-128</td><td>128 bit</td><td>128 bit</td><td>10</td><td>128 bit</td></tr>
+      <tr><td>AES-192</td><td>192 bit</td><td>128 bit</td><td>12</td><td>192 bit</td></tr>
+      <tr><td>AES-256</td><td>256 bit</td><td>128 bit</td><td>14</td><td>256 bit ← use this for biometric data</td></tr>
+    </table></div>
+
+    <h3>Four Round Operations (State = 4×4 byte matrix)</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Operation</th><th>What it does</th><th>Purpose</th></tr>
+      <tr><td>SubBytes</td><td>Each byte replaced by S-box value (GF(2^8) inverse + affine transform)</td><td>Non-linearity — breaks algebraic structure</td></tr>
+      <tr><td>ShiftRows</td><td>Rows shifted cyclically: 0,1,2,3 positions</td><td>Diffusion — bytes from each column spread to all columns</td></tr>
+      <tr><td>MixColumns</td><td>Each column multiplied by fixed 4×4 matrix over GF(2^8)</td><td>Maximum diffusion: each output byte depends on all 4 input bytes</td></tr>
+      <tr><td>AddRoundKey</td><td>XOR state with 128-bit round key from key schedule</td><td>Incorporates the secret key into every round</td></tr>
+    </table></div>
+
+    <h3>Modes of Operation — Comparison</h3>
+    <div class="callout danger">
+      <div class="callout-title">Never Use ECB</div>
+      ECB (Electronic Codebook): C_i = AES_K(P_i). Same plaintext block = same ciphertext block. Patterns visible. Completely insecure for any structured data including biometric templates.
+    </div>
+
+    <div class="table-wrap"><table>
+      <tr><th>Mode</th><th>Formula</th><th>Properties</th></tr>
+      <tr><td>CBC</td><td>C_i = AES_K(P_i XOR C_{i-1})</td><td>Sequential, padding required, vulnerable to padding oracle attacks</td></tr>
+      <tr><td>CTR</td><td>C_i = P_i XOR AES_K(Nonce||Counter_i)</td><td>Parallelizable, no padding, stream cipher mode</td></tr>
+      <tr><td><strong>GCM</strong></td><td>CTR + GHASH authentication tag</td><td><strong>Authenticated encryption — RECOMMENDED for templates</strong></td></tr>
+    </table></div>
+
+    <h3>AES-256-GCM — Complete Details</h3>
+    <pre># Encryption:
+(Ciphertext, Tag) = AES-256-GCM(
+    Key   = K,           # 256-bit key from fuzzy extractor or KDF
+    Nonce = N,           # 96-bit random value — NEVER REUSE (Key, Nonce) pair!
+    Plaintext = template_data,
+    AAD = user_id || timestamp  # authenticated but NOT encrypted
+)
+
+# Tag = GHASH(H, AAD, Ciphertext) where H = AES_K(0...0), GF(2^128) arithmetic
+
+# Store: (Ciphertext, Tag, Nonce, AAD) — Nonce is not secret
+
+# Decryption fails if:
+# - Any bit of Ciphertext changed → Tag verification fails
+# - AAD changed → Tag verification fails
+# - Wrong key → Tag verification fails
+# This provides BOTH confidentiality AND integrity/authenticity</pre>
+    <div class="callout danger">
+      <div class="callout-title">Critical GCM Warning</div>
+      If the (Key, Nonce) pair is ever reused, an attacker can recover the authentication key H, then forge valid tags, then decrypt ciphertexts. Nonce MUST be 96-bit random generated fresh per encryption operation. This is why AES-GCM-SIV exists (nonce misuse resistant), but standard GCM is fine with proper nonce generation.
+    </div>
+  </section>
+
+  <!-- CH 10 -->
+  <section class="chapter crypto" id="ch10">
+    <div class="chapter-num">Chapter 10</div>
+    <h2>Key Derivation Functions</h2>
+
+    <h3>HKDF — RFC 5869</h3>
+    <p>Takes non-uniform input key material and produces cryptographically strong keys of any length. Two-step process:</p>
+    <pre># Step 1 — Extract (remove non-uniformity):
+PRK = HMAC-SHA256(salt, IKM)
+# salt: optional random value; IKM: Input Key Material (fuzzy extractor output, biometric key)
+# PRK: Pseudorandom Key — 256-bit, uniform
+
+# Step 2 — Expand (generate multiple keys):
+T(1) = HMAC-SHA256(PRK, "" || info || 0x01)
+T(2) = HMAC-SHA256(PRK, T(1) || info || 0x02)
+OKM = T(1) || T(2) || ...   # Output Key Material, truncated to desired length
+
+# Why info parameter matters:
+K_enc = HKDF(R, salt, "biometric-aes-enc-key-v1")  # AES key
+K_mac = HKDF(R, salt, "biometric-hmac-key-v1")     # HMAC key
+K_fido = HKDF(R, salt, "biometric-fido2-seed-v1")  # FIDO2 key seed
+# Same source R → multiple different, independent keys via domain separation</pre>
+
+    <h3>Argon2id — For Password + Biometric Combination</h3>
+    <pre># Argon2id (PHC winner 2015):
+K = Argon2id(
+    password = user_password,
+    salt = random_128_bits,
+    t_cost = 3,        # 3 iterations
+    m_cost = 65536,    # 64 MB memory requirement
+    parallelism = 4,   # 4 threads
+    key_length = 32    # 256-bit output
+)
+
+# Memory-hard: GPU with 10,000 cores still needs 64MB per candidate → 
+# GPU can only test ~1000 passwords/sec instead of billions/sec
+
+# Combining with biometric:
+bio_R   = FuzzyExtractor(biometric_template)
+pwd_K   = Argon2id(password, salt, ...)
+final_K = HKDF(bio_R || pwd_K, ...)   # requires BOTH biometric AND password</pre>
+    <div class="callout">
+      <div class="callout-title">Why Argon2id over PBKDF2</div>
+      PBKDF2 is compute-hard but not memory-hard. Modern GPUs can compute PBKDF2 in parallel with minimal memory. Argon2id requires large memory for each attempt → GPUs gain no advantage. NIST still allows PBKDF2 at 600,000+ iterations for compatibility, but Argon2id is superior.
+    </div>
+  </section>
+
+  <!-- CH 11 -->
+  <section class="chapter crypto" id="ch11">
+    <div class="chapter-num">Chapter 11</div>
+    <h2>Fuzzy Extractors — The Core Construction</h2>
+
+    <p>Defined by <strong>Dodis, Reyzin & Smith (2004)</strong>: "Fuzzy Extractors: How to Generate Strong Keys from Biometrics and Other Noisy Data." This is the most important paper for your side of the project.</p>
+
+    <h3>Formal Definition</h3>
+    <div class="formula-box">
+      <div class="formula-title">Two algorithms:</div>
+      <strong>Gen(w) → (R, P)</strong> — called at enrollment<br>
+      &nbsp;&nbsp;&nbsp;w = biometric template; R = uniform k-bit key (secret); P = helper data (public)<br><br>
+      <strong>Rep(w', P) → R or ⊥</strong> — called at authentication<br>
+      &nbsp;&nbsp;&nbsp;w' = new biometric sample; P = stored helper data<br>
+      &nbsp;&nbsp;&nbsp;If dist(w, w') ≤ t: outputs R (same key!)<br>
+      &nbsp;&nbsp;&nbsp;If dist(w, w') > t: outputs ⊥ (rejection)<br><br>
+      <strong>Security:</strong> (R, P) is computationally indistinguishable from (U_k, P)<br>
+      where U_k = uniform random k-bit string — even given P, no info about R or w.
+    </div>
+
+    <h3>BCH Codes — The Error Correction Engine</h3>
+    <p>BCH (Bose–Chaudhuri–Hocquenghem) codes correct up to t bit errors in n-bit strings. Parameters BCH(n, k, t):</p>
+    <div class="table-wrap"><table>
+      <tr><th>Parameter</th><th>Meaning</th><th>Example</th></tr>
+      <tr><td>n</td><td>Codeword length (bits)</td><td>1023</td></tr>
+      <tr><td>k</td><td>Message (payload) length (bits)</td><td>523</td></tr>
+      <tr><td>t</td><td>Max correctable bit errors</td><td>75</td></tr>
+      <tr><td>d ≥ 2t+1</td><td>Minimum Hamming distance</td><td>≥ 151</td></tr>
+    </table></div>
+
+    <p><strong>Syndrome-based decoding:</strong></p>
+    <pre># Parity check matrix H; any valid codeword c satisfies: H·c^T = 0
+# Received word r = c XOR e (c = valid codeword, e = error vector)
+# Syndrome: s = H·r^T = H·e^T  (depends only on errors, not the message)
+# BCH decoder (Berlekamp-Massey): recovers e from s if weight(e) ≤ t
+# Then: c = r XOR e (corrected codeword)</pre>
+
+    <h3>Complete Fuzzy Extractor Construction</h3>
+    <pre>══════════════════════════════ ENROLLMENT ══════════════════════════════
+
+Input: biometric template w (float vector from deep learning model)
+
+Step 1: Quantize w to binary string B  (e.g., 1023 bits for BCH(1023,523,75))
+        Method: Multi-bit quantization of each float component
+
+Step 2: Choose random message m ∈ {0,1}^523  (uniform random)
+
+Step 3: Encode: C = BCH_encode(m)            # C is 1023-bit codeword
+
+Step 4: Helper data: P = C XOR B             # XOR with biometric
+        P is stored publicly (server, or alongside encrypted data)
+
+Step 5: Key material: R = SHA-256(m)         # 256-bit key — NEVER stored
+
+Step 6: Derive AES key: K = HKDF(R, salt, "enc-key-v1")
+
+Step 7: Encrypt sensitive data with K
+
+Store: { P, Ciphertext, Nonce, Tag, salt }
+NEVER store: { m, R, K, B (binary biometric) }
+
+══════════════════════════════ AUTHENTICATION ══════════════════════════
+
+Input: new biometric sample w', previously stored P
+
+Step 1: Quantize w' → binary string B'
+        (B' ≈ B if same person, differs in ≤75 bits)
+
+Step 2: Compute: C' = P XOR B'
+                    = (C XOR B) XOR B'
+                    = C XOR (B XOR B')
+                    = C XOR e        where e = B XOR B'
+
+Step 3: BCH_decode(C') → m
+        Succeeds if weight(e) ≤ 75 (within error tolerance)
+        Fails → REJECT if behavioral sample too different
+
+Step 4: Recompute: R = SHA-256(m)
+        Recompute: K = HKDF(R, salt, "enc-key-v1")
+
+Step 5: Decrypt using K → AES-256-GCM decrypt
+        Tag verification fails → REJECT (wrong key = wrong biometric)
+
+Step 6: ACCEPT — biometric identity verified</pre>
+
+    <div class="callout">
+      <div class="callout-title">Security Proof Intuition</div>
+      P = C XOR B. An attacker sees P. C was chosen uniformly at random before XOR with B. So P looks uniformly random — it reveals no information about B. To recover m, the attacker needs to find the BCH codeword C hidden in P = C XOR B, which requires knowing B (the biometric). The BCH code structure hides m within C unless you have a close approximation of B.
+    </div>
+  </section>
+
+  <!-- CH 12 -->
+  <section class="chapter crypto" id="ch12">
+    <div class="chapter-num">Chapter 12</div>
+    <h2>Cancelable Biometrics</h2>
+
+    <h3>The Revocability Problem</h3>
+    <p>Fuzzy extractors provide cryptographic key extraction. But: if the raw biometric template is somehow reconstructed (side-channel, ML inversion attack), you cannot "change" your gait or typing pattern. Cancelable biometrics solves this by transforming the template with a revocable key.</p>
+    <pre>PRINCIPLE:
+Template w → Transform T_k(w) → Store T_k(w)
+
+If breached:
+  Revoke key k → Issue new key k'
+  Recompute T_k'(w) → Store new transformed template
+  Old T_k(w) is now useless</pre>
+
+    <h3>BioHashing — Full Algorithm</h3>
+    <p>Introduced by Jin, Ling & Goh (2004):</p>
+    <pre>SETUP:
+  User has a token (smart card, PIN, etc.) → seed value K_token
+  Derive transform key: K_t = HMAC-SHA256(K_token, "biohash-matrix-seed")
+
+TRANSFORM:
+  1. Seed PRNG with K_t
+  2. Generate random matrix M ∈ ℝ^{m × n}
+     (m rows, each row = random unit vector in ℝ^n)
+     m = desired output bits (e.g., 512); n = template dimension (e.g., 128)
+
+  3. Project: proj = M · w       # shape: (m,)
+
+  4. Binarize at median:
+     threshold = median(proj)
+     BioHash_i = 1 if proj_i ≥ threshold, else 0
+
+  5. Stored: BioHash (512-bit binary string)
+
+MATCHING:
+  Regenerate M from K_t (deterministic from token)
+  Compute BioHash(w') from new behavioral session
+  Hamming_distance(BioHash(w'), stored_BioHash) < threshold → ACCEPT
+
+REVOCATION:
+  Compromised: revoke K_token → issue K_token_new
+  New M' = PRNG(K_token_new) → completely different matrix
+  BioHash'(w) = sign(M' · w) → completely different bits
+  Old BioHash is unlinkable to BioHash'</pre>
+
+    <div class="callout warn">
+      <div class="callout-title">Stolen Token Attack</div>
+      If BOTH the stored BioHash AND the token are stolen: attacker can compute BioHash from any biometric → impersonation possible. Mitigation: store token separately from BioHash (different systems, or smart card that never leaves user's possession). Combine with fuzzy extractor for defense in depth.
+    </div>
+
+    <h3>Bloom Filter Scheme — For Binary Templates</h3>
+    <p>Rathgeb & Uhl (2011). Works natively with binary biometric representations (iris codes, quantized keystroke templates):</p>
+    <pre>Setup: m-bit Bloom filter; k keyed hash functions using user key K
+
+Enrollment:
+  1. Segment binary template into n blocks of b bits
+  2. For each block i:
+     positions = {HMAC_K(i || j) mod m  :  j = 1..k}
+     Set those bit positions to 1 in filter
+
+Stored: m-bit Bloom filter (e.g., 2048 bits)
+
+Matching:
+  Compute filter for new sample using same K
+  Compare filters: Jaccard similarity or Hamming distance
+  → High overlap = same person (same blocks → same HMAC positions)
+  → Low overlap = different person
+
+Revocation: Change K → all HMAC positions change → new filter completely different</pre>
+
+    <h3>ISO/IEC 24745 Compliance Summary</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Property</th><th>BioHashing</th><th>Bloom Filter</th><th>Fuzzy Extractor</th></tr>
+      <tr><td>Irreversibility</td><td>✓ Random projection non-invertible without M</td><td>✓ Bloom filter lossy by design</td><td>✓ BCH code hides m</td></tr>
+      <tr><td>Renewability</td><td>✓ Change token K</td><td>✓ Change key K</td><td>✓ Change helper data by new enrollment</td></tr>
+      <tr><td>Unlinkability</td><td>✓ Different K → different M → different bits</td><td>✓ Different K → different positions</td><td>✓ Different random m each enrollment</td></tr>
+      <tr><td>Performance</td><td>✓ Often improves accuracy</td><td>✓ Preserves Hamming distance</td><td>✓ Determined by ECC parameters</td></tr>
+    </table></div>
+  </section>
+
+  <!-- CH 13 -->
+  <section class="chapter crypto" id="ch13">
+    <div class="chapter-num">Chapter 13</div>
+    <h2>RSA and Elliptic Curve Cryptography <span class="ref-pill">Paar Ch.7</span> <span class="ref-pill">Paar Ch.9</span></h2>
+
+    <h3>RSA — Key Generation and Security Basis</h3>
+    <pre>KEY GENERATION:
+1. Choose large primes p, q  (each ~1536 bits for RSA-3072)
+2. n = p × q  (public modulus)
+3. φ(n) = (p-1)(q-1)  (Euler's totient)
+4. e = 65537  (public exponent, prime, few 1-bits = fast exponentiation)
+5. d = e^{-1} mod φ(n)  (private exponent, via Extended Euclidean Algorithm)
+   Verify: e × d ≡ 1 mod φ(n)
+
+Public key: (n, e)
+Private key: (n, d)  [optimized: store p, q, d mod p-1, d mod q-1, q^{-1} mod p for CRT]
+
+OPERATIONS:
+Encrypt:  C = M^e mod n
+Decrypt:  M = C^d mod n  (works because M^{ed} ≡ M mod n by Euler's theorem)
+
+SECURITY BASIS: Integer factorization
+Factoring n = p×q for 3072-bit n: best algorithm (GNFS) takes ~2^128 operations</pre>
+
+    <p>Always use <strong>RSA-OAEP</strong> for encryption (not textbook RSA): <code>C = RSA(OAEP_Pad(m))</code> — adds randomness so same plaintext encrypts differently each time → semantic security.</p>
+
+    <h3>ECC — Key Size Advantage</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Security Level</th><th>RSA Key Size</th><th>ECC Key Size</th><th>Size Ratio</th></tr>
+      <tr><td>80 bits</td><td>1024 bits</td><td>160 bits</td><td>6.4×</td></tr>
+      <tr><td>112 bits</td><td>2048 bits</td><td>224 bits</td><td>9.1×</td></tr>
+      <tr><td>128 bits</td><td>3072 bits</td><td>256 bits</td><td>12×</td></tr>
+      <tr><td>192 bits</td><td>7680 bits</td><td>384 bits</td><td>20×</td></tr>
+    </table></div>
+    <p>For embedded biometric devices (smartcards, phones), ECC's smaller keys = faster operations, less storage, less power.</p>
+
+    <h3>Elliptic Curve Mathematics</h3>
+    <pre>Curve equation over prime field F_p:
+  E: y² = x³ + ax + b  (mod p)
+  Condition: 4a³ + 27b² ≠ 0 (mod p)  — no singular points
+
+Point Addition P + Q = R:
+  λ = (y_Q - y_P) / (x_Q - x_P) mod p
+  x_R = λ² - x_P - x_Q  mod p
+  y_R = λ(x_P - x_R) - y_P  mod p
+
+Point Doubling 2P:
+  λ = (3x_P² + a) / (2y_P) mod p
+
+Scalar multiplication kP = P + P + ... + P (k times)
+  Computed in O(log k) operations using double-and-add algorithm
+
+ECDLP: Given P and Q = kP, finding k is computationally infeasible
+  → No subexponential algorithm known (unlike RSA factoring)</pre>
+
+    <h3>Standard Curves</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Curve</th><th>Parameters</th><th>Used In</th></tr>
+      <tr><td>P-256 (secp256r1)</td><td>NIST; a = -3; 256-bit</td><td>FIDO2, TLS 1.3, HTTPS</td></tr>
+      <tr><td>Curve25519</td><td>Bernstein; 255-bit; a=486662</td><td>Signal, WireGuard, SSH</td></tr>
+      <tr><td>Ed25519</td><td>Edwards form of Curve25519</td><td>Digital signatures; FIDO2 option</td></tr>
+    </table></div>
+
+    <h3>ECDH — Key Exchange</h3>
+    <pre>Setup: agreed curve E, base point G (generator)
+
+Alice: private a → public A = aG
+Bob:  private b → public B = bG
+
+Shared secret = a·B = a·(bG) = abG = b·(aG) = b·A ✓
+Attacker sees A = aG, B = bG but cannot find a or b → ECDLP</pre>
+
+    <h3>ECDSA — Digital Signatures</h3>
+    <pre>SIGN (message m, private key d):
+1. e = Hash(m)          # hash the message
+2. k = CSPRNG()         # MUST be cryptographically random and UNIQUE
+3. (x₁, y₁) = k·G
+4. r = x₁ mod n         # first signature component
+5. s = k⁻¹ · (e + r·d) mod n   # second signature component
+6. Signature = (r, s)
+
+VERIFY (m, r, s, public key Q = dG):
+1. e = Hash(m)
+2. w = s⁻¹ mod n
+3. u₁ = e·w mod n;  u₂ = r·w mod n
+4. (x₁, y₁) = u₁·G + u₂·Q
+5. Accept if x₁ mod n == r</pre>
+
+    <div class="callout danger">
+      <div class="callout-title">k Must Be Unique — Sony PS3 Attack</div>
+      Sony used a constant k for all ECDSA signatures on the PS3. Given two signatures (r, s₁, m₁) and (r, s₂, m₂) with same r (same k), private key d can be recovered: s₁ - s₂ = k⁻¹(e₁ - e₂) → k = (e₁ - e₂)/(s₁ - s₂) → d = (s₁k - e₁)/r. This is why Ed25519 (deterministic k from private key + message hash) is preferred.
+    </div>
+  </section>
+
+  <!-- CH 14 -->
+  <section class="chapter crypto" id="ch14">
+    <div class="chapter-num">Chapter 14</div>
+    <h2>Advanced Constructions — Homomorphic Encryption & MPC</h2>
+
+    <h3>Fuzzy Vault (Juels & Sudan, 2002)</h3>
+    <p>Alternative to fuzzy extractors. Binds a secret key to a biometric using polynomial algebra:</p>
+    <pre>VAULT CREATION (enrollment):
+1. Encode secret K as polynomial p(x) of degree k:
+   K → coefficients (a₀, a₁, ..., aₖ) → p(x) = a₀ + a₁x + ... + aₖxᵏ
+
+2. Extract biometric features as a set A = {f₁, f₂, ..., fₘ}
+   (e.g., 40 fingerprint minutiae x-coordinates)
+
+3. Genuine points: G = {(fᵢ, p(fᵢ)) : fᵢ ∈ A}
+   (points ON the polynomial)
+
+4. Chaff points: C = {(rⱼ, sⱼ) : sⱼ ≠ p(rⱼ)}
+   (random points NOT on the polynomial)
+
+5. Vault V = G ∪ C (mixed, shuffled)
+   Store V publicly
+
+UNLOCKING (authentication):
+1. New feature set B = {f'₁, ..., f'ₙ} (similar to A)
+2. Find pairs in V close to elements of B
+3. If ≥ k+1 genuine points found: Lagrange interpolation → reconstruct p(x)
+4. Extract K from coefficients
+5. Verify: H(K) == stored_hash? → ACCEPT
+
+Security: chaff points are indistinguishable from genuine points without knowing A.
+          Finding k+1 genuine points among many chaff = combinatorially hard.</pre>
+
+    <h3>Homomorphic Encryption</h3>
+    <p>Compute biometric matching on encrypted data — server never sees plaintext templates.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Type</th><th>Supports</th><th>Schemes</th><th>Status</th></tr>
+      <tr><td>Partially Homomorphic (PHE)</td><td>Addition OR multiplication (not both)</td><td>Paillier (+), RSA (×)</td><td>Practical</td></tr>
+      <tr><td>Somewhat Homomorphic (SHE)</td><td>Limited depth of both</td><td>BGV, BFV</td><td>Practical for some apps</td></tr>
+      <tr><td>Fully Homomorphic (FHE)</td><td>Arbitrary computation</td><td>CKKS (floats!), TFHE</td><td>Research/emerging</td></tr>
+    </table></div>
+
+    <pre>CKKS for biometric template matching:
+  Server stores: Enc_pk(template_stored)    # encrypted with client's public key
+  Client provides: Enc_pk(template_query)   # also encrypted
+  
+  Server computes (on ciphertexts!):
+    Enc_pk(inner_product) = Σᵢ Enc(stored_i) × Enc(query_i)
+    (homomorphic multiplication + addition)
+  
+  Client decrypts final score → ACCEPT if score > threshold
+  
+  → Server NEVER sees plaintext templates
+  → Client NEVER sends unencrypted template to server</pre>
+
+    <p><strong>Current performance:</strong> 128-dimensional vector inner product under CKKS: ~50–500ms. 100–1000× slower than plaintext. Microsoft SEAL, IBM HElib, OpenFHE are leading open-source libraries. This is active research — not yet mainstream production, but approaching.</p>
+  </section>
+
+  <!-- CH 15 -->
+  <section class="chapter crypto" id="ch15">
+    <div class="chapter-num">Chapter 15</div>
+    <h2>Full System Architecture — Putting It All Together</h2>
+
+    <h3>Complete Enrollment Protocol</h3>
+    <div class="arch-diagram">CLIENT DEVICE (Trusted Execution Environment):
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ANNA'S SIDE                                                     │
+│  N behavioral sessions → CNN/LSTM model → template w           │
+│  (float vector, 128 dims)                                       │
+└─────────────────────────┬───────────────────────────────────────┘
+                          │
+┌─────────────────────────▼───────────────────────────────────────┐
+│ YOUR SIDE — CRYPTO LAYER                                        │
+│                                                                 │
+│  1. CANCELABLE TRANSFORM (BioHash):                             │
+│     K_t = HMAC(user_token, "biohash-seed")                     │
+│     M   = PRNG(K_t)        # random projection matrix          │
+│     w_c = sign(M · w)      # binary string, 512 bits           │
+│                                                                 │
+│  2. FUZZY EXTRACTOR:                                            │
+│     m ← random 523 bits                                        │
+│     C = BCH_encode(m)      # 1023-bit codeword                 │
+│     P = C XOR Q(w_c)       # helper data (public)             │
+│     R = SHA-256(m)         # 256-bit key material              │
+│                                                                 │
+│  3. KEY DERIVATION:                                             │
+│     salt = random_bytes(32)                                     │
+│     K_enc = HKDF(R, salt, "aes-enc-v1")    # AES-256 key      │
+│     K_mac = HKDF(R, salt, "hmac-v1")       # HMAC key         │
+│                                                                 │
+│  4. FIDO2 KEY PAIR:                                             │
+│     (sk, pk) = Ed25519_KeyGen()                                 │
+│                                                                 │
+│  5. ENCRYPT:                                                    │
+│     (C_enc, Tag) = AES-256-GCM(K_enc, Nonce, sk, user_id)     │
+└─────────────────────────────────────────────────────────────────┘
+
+UPLOAD TO SERVER: { user_id, pk, P, C_enc, Tag, Nonce, salt }
+NEVER uploaded:   { w, w_c, m, R, K_enc, sk }</div>
+
+    <h3>Complete Authentication Protocol</h3>
+    <div class="arch-diagram">CLIENT DEVICE:
+  New session → w' → BioHash(w') → w'_c
+
+  Fetch P from server
+  R' = FuzzyExtractor_Rep(w'_c, P)
+  If R' = ⊥ → REJECT (biometric too different)
+
+  K'_enc = HKDF(R', salt, "aes-enc-v1")
+  sk = AES-256-GCM-Decrypt(K'_enc, Nonce, C_enc, Tag, user_id)
+  If Tag verification fails → REJECT (wrong key = wrong person)
+
+  challenge = GET /auth/challenge from server
+  sig = Ed25519_Sign(sk, challenge || user_id || origin || timestamp)
+  POST sig to server
+
+SERVER:
+  Ed25519_Verify(pk, challenge || user_id || origin || timestamp, sig)
+  Check challenge freshness (prevent replay)
+  → ACCEPT</div>
+
+    <h3>Security Analysis</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Attack</th><th>What attacker has</th><th>Why it fails</th></tr>
+      <tr><td>Database breach</td><td>P, C_enc, Tag, Nonce, pk</td><td>Need R to derive K_enc. R requires valid biometric sample (via fuzzy extractor). P reveals nothing about w.</td></tr>
+      <tr><td>Token theft</td><td>user_token</td><td>Can regenerate M for BioHash. But still need valid biometric to pass fuzzy extractor. Two-factor requirement.</td></tr>
+      <tr><td>Replay attack</td><td>Old signature</td><td>Challenge is fresh random nonce per session. Old signature doesn't match new challenge.</td></tr>
+      <tr><td>Insider (DB admin)</td><td>Entire database</td><td>pk is useless without sk. sk is encrypted. K_enc requires R. R requires valid biometric.</td></tr>
+      <tr><td>Biometric reconstruction</td><td>Somehow recovers w</td><td>Revoke token → new BioHash. Re-enroll with new random m → new P and new R. Old data unlinkable.</td></tr>
+    </table></div>
+  </section>
+
+  <!-- CH 16 -->
+  <section class="chapter crypto" id="ch16">
+    <div class="chapter-num">Chapter 16</div>
+    <h2>GDPR, ISO/IEC 24745 & Legal Framework</h2>
+
+    <h3>GDPR Classification</h3>
+    <p><strong>Article 4(14):</strong> Biometric data = "personal data resulting from specific technical processing relating to physical, physiological or <em>behavioural</em> characteristics of a natural person, which allow or confirm the unique identification."</p>
+    <p>→ Behavioral biometrics collected for authentication = <strong>biometric data = special category (Art. 9) = prohibited by default.</strong></p>
+    <p><strong>Exception basis for commercial auth:</strong> Art. 9(2)(a) — explicit consent (freely given, specific, informed, unambiguous, not bundled).</p>
+
+    <h3>Technical Obligations Under GDPR</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Article</th><th>Requirement</th><th>How our system satisfies it</th></tr>
+      <tr><td>Art. 25 — Privacy by Design</td><td>Privacy built in from start; most privacy-protective defaults</td><td>Fuzzy extractors + cancelable biometrics implemented at architecture level</td></tr>
+      <tr><td>Art. 32 — Security</td><td>Appropriate technical measures; encryption; integrity</td><td>AES-256-GCM; Ed25519 signatures; fuzzy extractor</td></tr>
+      <tr><td>Art. 5(1)(c) — Data minimization</td><td>Collect only what's necessary</td><td>Store template, not raw behavioral stream; raw data deleted after feature extraction</td></tr>
+      <tr><td>Art. 5(1)(e) — Storage limitation</td><td>Delete when no longer needed</td><td>Templates deleted on account closure; revocation mechanism</td></tr>
+      <tr><td>Art. 33/34 — Breach notification</td><td>72h to DPA; notify individuals if high risk</td><td>Breach of our system: encrypted templates revealed — low risk because crypto protection</td></tr>
+    </table></div>
+
+    <h3>ISO/IEC 24745:2022 — Biometric Information Protection</h3>
+    <p>This is the specific ISO standard for biometric template protection. It formalizes the four properties (Irreversibility, Renewability, Unlinkability, Performance) and provides guidance on:</p>
+    <ul style="color:var(--text-muted);padding-left:20px;margin-bottom:14px;">
+      <li style="margin-bottom:6px;">Threat analysis methodology for biometric systems</li>
+      <li style="margin-bottom:6px;">Security levels (SL1–SL3) for different threat environments</li>
+      <li style="margin-bottom:6px;">Split storage requirement: helper data and encrypted template on separate servers</li>
+      <li style="margin-bottom:6px;">Biometric system audit requirements</li>
+    </ul>
+
+    <h3>NIST SP 800-63B Authentication Assurance Levels</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Level</th><th>Requirements</th><th>Biometric role</th></tr>
+      <tr><td>AAL1</td><td>Single factor</td><td>Optional additional factor</td></tr>
+      <tr><td>AAL2</td><td>MFA, approved cryptographic authenticator</td><td>Biometric allowed as one factor; FAR ≤ 0.1%</td></tr>
+      <tr><td>AAL3</td><td>Hardware authenticator, verifier impersonation resistance</td><td>Biometric required; sensor certification needed</td></tr>
+    </table></div>
+  </section>
+
+  <!-- FORMULA REFERENCE -->
+  <section class="chapter crypto" id="formulas">
+    <div class="chapter-num">Quick Reference</div>
+    <h2>⚡ Formula & Algorithm Reference Sheet</h2>
+
+    <h3>Hash Functions</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">SHA-256</span><span class="f-formula">h = SHA256(m)  →  256-bit output</span></div>
+      <div class="f-row"><span class="f-name">HMAC</span><span class="f-formula">HMAC(K,m) = H((K'⊕opad) || H((K'⊕ipad) || m))</span></div>
+      <div class="f-row"><span class="f-name">SHA-3</span><span class="f-formula">Sponge: absorb → Keccak-f permutation → squeeze</span></div>
+    </div>
+
+    <h3>Symmetric Encryption</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">AES-GCM</span><span class="f-formula">(C, Tag) = AES-256-GCM(K, N, P, AAD)  [|K|=256b, |N|=96b, |Tag|=128b]</span></div>
+      <div class="f-row"><span class="f-name">AES rounds</span><span class="f-formula">SubBytes → ShiftRows → MixColumns → AddRoundKey  (×14 for AES-256)</span></div>
+    </div>
+
+    <h3>Key Derivation</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">HKDF extract</span><span class="f-formula">PRK = HMAC-Hash(salt, IKM)</span></div>
+      <div class="f-row"><span class="f-name">HKDF expand</span><span class="f-formula">K = HMAC-Hash(PRK, info || 0x01)  [extend for more keys]</span></div>
+      <div class="f-row"><span class="f-name">Argon2id</span><span class="f-formula">K = Argon2id(pwd, salt, t_cost=3, m_cost=65536, p=4, len=32)</span></div>
+    </div>
+
+    <h3>Fuzzy Extractor</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">Enrollment</span><span class="f-formula">m←rand; C=BCH(m); P=C⊕Q(w); R=H(m)  →  store P</span></div>
+      <div class="f-row"><span class="f-name">Authentication</span><span class="f-formula">C'=P⊕Q(w'); m=BCH_decode(C'); R=H(m)  →  same R if dist≤t</span></div>
+      <div class="f-row"><span class="f-name">BCH</span><span class="f-formula">BCH(n,k,t): corrects ≤t errors in n-bit strings; d≥2t+1</span></div>
+    </div>
+
+    <h3>Cancelable Biometrics</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">BioHash</span><span class="f-formula">M = PRNG(K_t);  BH(w) = sign(M·w)  [binarize at median]</span></div>
+      <div class="f-row"><span class="f-name">HMAC-cancel</span><span class="f-formula">T_K(w) = HMAC-SHA256(K, w)  [byte-level transform]</span></div>
+    </div>
+
+    <h3>Asymmetric Cryptography</h3>
+    <div class="formula-ref">
+      <div class="f-row"><span class="f-name">RSA keygen</span><span class="f-formula">n=p·q; φ(n)=(p-1)(q-1); e·d≡1 mod φ(n)</span></div>
+      <div class="f-row"><span class="f-name">RSA ops</span><span class="f-formula">C=Mᵉ mod n;  M=Cᵈ mod n</span></div>
+      <div class="f-row"><span class="f-name">ECC</span><span class="f-formula">y²=x³+ax+b (mod p);  kP via double-and-add</span></div>
+      <div class="f-row"><span class="f-name">ECDH</span><span class="f-formula">Shared = a·(bG) = b·(aG) = abG</span></div>
+      <div class="f-row"><span class="f-name">ECDSA sign</span><span class="f-formula">(x₁,y₁)=kG; r=x₁ mod n; s=k⁻¹(H(m)+rd) mod n</span></div>
+      <div class="f-row"><span class="f-name">ECDSA verify</span><span class="f-formula">w=s⁻¹; (x₁,y₁)=H(m)·w·G+r·w·Q; check x₁ mod n == r</span></div>
+    </div>
+
+    <h3>Key Papers to Cite</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Paper</th><th>Year</th><th>Why Important</th></tr>
+      <tr><td>Dodis, Reyzin & Smith — "Fuzzy Extractors"</td><td>2004</td><td>Formal definition and construction of fuzzy extractors</td></tr>
+      <tr><td>Juels & Sudan — "A Fuzzy Vault Scheme"</td><td>2002</td><td>Key binding with biometrics using polynomial hiding</td></tr>
+      <tr><td>Jin, Ling & Goh — "Biohashing"</td><td>2004</td><td>Random projection cancelable biometrics</td></tr>
+      <tr><td>Rathgeb & Uhl — Privacy-preserving iris recognition</td><td>2011</td><td>Bloom filter cancelable biometrics</td></tr>
+      <tr><td>ISO/IEC 24745:2022</td><td>2022</td><td>Standard: four properties, split storage, security levels</td></tr>
+      <tr><td>NIST SP 800-63B</td><td>2017 (rev.4 in progress)</td><td>US digital identity guideline; AAL levels</td></tr>
+      <tr><td>Paar & Pelzl — Understanding Cryptography</td><td>2010</td><td>Course textbook: AES Ch.4, Modes Ch.5, RSA Ch.7, ECC Ch.9, Hash Ch.11</td></tr>
+    </table></div>
+  </section>
+
+</main>
+
+<script>
+// Active sidebar link tracking
+const sections = document.querySelectorAll('section[id], div[id]');
+const sidebarLinks = document.querySelectorAll('.sidebar-link');
+const progressFill = document.getElementById('progress-fill');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      sidebarLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' });
+
+sections.forEach(section => observer.observe(section));
+
+// Reading progress
+window.addEventListener('scroll', () => {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = (scrollTop / docHeight) * 100;
+  progressFill.style.width = Math.min(progress, 100) + '%';
+});
+</script>
+</body>
+</html>
